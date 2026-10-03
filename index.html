@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartEvac Command Center</title>
+    <script>
+      // Appearance, applied before the first paint so a dark choice never
+      // flashes light. Reads the same versioned record as src/lib/preferences.ts;
+      // anything missing or invalid means Light, whatever the OS prefers.
+      try {
+        var record = JSON.parse(localStorage.getItem('smartevac.preferences') || 'null')
+        var theme = record && record.version === 1 && record.values ? record.values.theme : 'light'
+        if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.dataset.theme = 'dark'
+        }
+      } catch (e) {
+        // Storage blocked or unreadable: stay Light.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

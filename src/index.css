@@ -1,0 +1,209 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tokens arrive as CSS variables from the plugin in tailwind.config.ts. */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas font-sans text-sm text-ink antialiased;
+  font-feature-settings: 'kern';
+}
+
+/* Figures line up in every table, counter and clock. */
+.tabular-nums,
+table,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One visible keyboard focus everywhere: a 2px Signal ring with a 2px gap. */
+:focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Behind dialogs: dims the page in either theme (ink would light it up in dark). */
+.scrim {
+  background-color: rgb(26 31 33 / 0.5);
+}
+[data-theme='dark'] .scrim {
+  background-color: rgb(0 0 0 / 0.65);
+}
+
+/* MapLibre's controls in the dark theme: our grounds and an inverted glyph. */
+[data-theme='dark'] .maplibregl-ctrl-group {
+  background: rgb(var(--c-surface));
+}
+[data-theme='dark'] .maplibregl-ctrl-group button + button {
+  border-top-color: rgb(var(--c-line));
+}
+[data-theme='dark'] .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) hue-rotate(180deg);
+}
+/* .maplibregl-ctrl doubled: MapLibre's own sheet loads later and sets the attribution white. */
+[data-theme='dark'] .maplibregl-ctrl.maplibregl-ctrl-attrib,
+[data-theme='dark'] .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact,
+[data-theme='dark'] .maplibregl-ctrl.maplibregl-ctrl-scale {
+  background: rgb(var(--c-surface) / 0.85);
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-ink-muted));
+}
+[data-theme='dark'] .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+[data-theme='dark'] .maplibregl-ctrl.maplibregl-ctrl-attrib a {
+  color: rgb(var(--c-ink));
+}
+/* The popup's tip is one colored border, on the side facing its anchor. */
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: rgb(var(--c-surface));
+}
+.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: rgb(var(--c-surface));
+}
+.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: rgb(var(--c-surface));
+}
+.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: rgb(var(--c-surface));
+}
+
+/* Top bar: when the situation area is narrow, the chips keep only their
+   first words on screen ("2 new", "1 fire"); the rest stays readable to
+   screen readers. Measured in rem, so it follows the Text size setting. */
+.situation {
+  container-type: inline-size;
+}
+@container (max-width: 48rem) {
+  .situation .situation-optional {
+    display: none;
+  }
+}
+@container (max-width: 36rem) {
+  .situation .chip-more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Arrival toasts rise in; reduced motion makes it instant (rule below). */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.toast-in {
+  animation: toast-in 200ms ease-out;
+}
+
+/* Long lists (Roads, Log, closed help requests): rows off screen skip layout
+   and paint. Each row sets contain-intrinsic-size to its real height inline,
+   so the scrollbar is right before a row has ever been drawn. */
+.cv-auto {
+  content-visibility: auto;
+}
+
+/* Printing (the Report page's "Print / Save as PDF"): white paper, no rail,
+   top bar or toasts, the page laid out in full instead of clipped to the
+   screen's scroll area, and each report section on a new page. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body,
+  #root {
+    height: auto;
+    background: #fff;
+  }
+  [data-print='hide'] {
+    display: none !important;
+  }
+  [data-print='flow'] {
+    position: static !important;
+    inset: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  .report-section + .report-section {
+    break-before: page;
+  }
+  .report-section tr,
+  .report-section li {
+    break-inside: avoid;
+  }
+  .report-section,
+  .report-section * {
+    box-shadow: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* MapLibre popups use the app's type and the overlay elevation. */
+.maplibregl-popup-content {
+  font: inherit;
+  border-radius: var(--radius-panel);
+  padding: var(--space-3) var(--space-4);
+  box-shadow: var(--shadow-overlay);
+  background: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
+}
+
+/* MapLibre's default close button is about 14px; give it a usable target. */
+.maplibregl-popup-close-button {
+  @apply h-8 w-8 rounded-control text-lg text-ink-muted hover:bg-sunken hover:text-ink;
+}
+
+/* Map controls sit 12px in from the edges, like every other floating panel. */
+.maplibregl-ctrl-top-right .maplibregl-ctrl {
+  margin: var(--space-3) var(--space-3) 0 0;
+}
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+  margin: 0 var(--space-3) var(--space-3) 0;
+}
+
+/* When the Overview's drawer is open, the right-hand controls move beside
+   it (transform only, like the drawer itself), so they are never covered. */
+.maplibregl-ctrl-top-right,
+.maplibregl-ctrl-bottom-right {
+  transition: transform 200ms ease-out;
+}
+[data-drawer='open'] .maplibregl-ctrl-top-right,
+[data-drawer='open'] .maplibregl-ctrl-bottom-right {
+  transform: translateX(calc(-1 * var(--drawer-shift)));
+}
+
+.maplibregl-ctrl-group {
+  border-radius: var(--radius-control) !important;
+  box-shadow: var(--shadow-raised) !important;
+}
